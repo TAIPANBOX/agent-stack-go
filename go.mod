@@ -2,11 +2,11 @@ module github.com/TAIPANBOX/agent-stack-go/v2
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
-	github.com/gowebpki/jcs v1.0.1
+	github.com/gowebpki/jcs v1.0.2
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 )
 
-require golang.org/x/text v0.41.0 // indirect
+require golang.org/x/text v0.45.0 // indirect
