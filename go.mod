@@ -2,7 +2,7 @@ module github.com/TAIPANBOX/agent-stack-go/v2
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/gowebpki/jcs v1.0.2
