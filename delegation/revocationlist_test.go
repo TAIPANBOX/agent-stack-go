@@ -503,6 +503,11 @@ func TestATamperedListIsRefused(t *testing.T) {
 	fresher := b64([]byte(rlBody(rlIssuer, rlNow+10, rlTwoEntries)))
 	got, err = VerifyRevocationList(parts[0]+"."+fresher+"."+parts[2], set, rlIssuer, rlAt(rlNow+10))
 	mustRefuse(t, "as_of moved forward under the old signature", got, err, ErrBadSignature)
+	// A body that would itself be refused, under the old signature: the
+	// signature is checked first, so the body is never parsed.
+	broken := b64([]byte(`{"iss":1,"revocations":"x"}`))
+	got, err = VerifyRevocationList(parts[0]+"."+broken+"."+parts[2], set, rlIssuer, rlAt(rlNow))
+	mustRefuse(t, "a broken body under the old signature", got, err, ErrBadSignature)
 	short := parts[0] + "." + parts[1] + "." + b64(make([]byte, 63))
 	got, err = VerifyRevocationList(short, set, rlIssuer, rlAt(rlNow))
 	mustRefuse(t, "a 63-byte signature", got, err, ErrBadSignature)
@@ -573,5 +578,135 @@ func TestASignedListIsNeverAcceptedAsAToken(t *testing.T) {
 	refusedNobody := func(string, string, int64) bool { return false }
 	if _, err := VerifyRelayedAccess(list, AccessOptions{Keys: set, Issuer: rlIssuer, Audience: rlIssuer, Now: rlAt(rlNow), Revoked: refusedNobody}); err == nil {
 		t.Error("a signed list verified as an agent token")
+	}
+}
+
+func TestAnEscapedLoneSurrogateIsRefused(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	entry := func(jti string) string { return rlBody(rlIssuer, rlNow, `{"jti":"`+jti+`","expires":1800000300}`) }
+	for _, jti := range []string{`\ud800`, `\udc00`, `a\udc00`, `\ud800x`, `\ud800\u0041`, `\uDBFF`, `\ud800\ud800`, `x\ud83d`} {
+		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), entry(jti)), set, rlIssuer, rlAt(rlNow))
+		mustRefuse(t, "jti "+jti, got, err, ErrRevocationListBody)
+	}
+	h := `{"alg":"ES256","kid":"p-1\udc00","typ":"` + RevocationListTyp + `"}`
+	got, err := VerifyRevocationList(signRaw(t, k.priv, h, entry("tok-1")), set, rlIssuer, rlAt(rlNow))
+	mustRefuse(t, "a lone surrogate in the kid", got, err, ErrRevocationListHeader)
+
+	// A whole pair is one character, and an escaped backslash before "ud800"
+	// is text, not an escape.
+	for jti, want := range map[string]string{`\ud83d\ude00`: "\U0001F600", `\\ud800`: `\ud800`, `\uFFFD`: "\uFFFD"} {
+		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), entry(jti)), set, rlIssuer, rlAt(rlNow))
+		if err != nil || len(got.Revocations) != 1 || got.Revocations[0].JTI != want {
+			t.Errorf("jti %s: want %q, got %v %+v", jti, want, err, got)
+		}
+	}
+}
+
+func TestAControlCharacterInAStringIsRefused(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	for _, jti := range []string{`\u0000`, `tok\n1`, `tok\t1`, `\u001f`, `\u007f`, `tok\r`} {
+		body := rlBody(rlIssuer, rlNow, `{"jti":"`+jti+`","expires":1800000300}`)
+		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), body), set, rlIssuer, rlAt(rlNow))
+		mustRefuse(t, "jti "+jti, got, err, ErrRevocationListBody)
+	}
+	subject := rlBody(rlIssuer, rlNow, `{"subject":"agent://p/a\u0000","issued_before":1,"expires":1800000300}`)
+	got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), subject), set, rlIssuer, rlAt(rlNow))
+	mustRefuse(t, "a NUL in a subject", got, err, ErrRevocationListBody)
+	h := `{"alg":"ES256","kid":"p-1\n","typ":"` + RevocationListTyp + `"}`
+	got, err = VerifyRevocationList(signRaw(t, k.priv, h, rlBody(rlIssuer, rlNow, "")), set, rlIssuer, rlAt(rlNow))
+	mustRefuse(t, "a newline in the kid", got, err, ErrRevocationListHeader)
+}
+
+func TestMinusZeroAndTheEdgesOfInt64(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	iss := `"iss":"` + rlIssuer + `"`
+	for name, body := range map[string]string{
+		"as_of -0":         `{` + iss + `,"as_of":-0,"revocations":[]}`,
+		"issued_before -0": rlBody(rlIssuer, rlNow, `{"jti":"tok-1","issued_before":-0,"expires":1800000300}`),
+		"expires -0":       rlBody(rlIssuer, rlNow, `{"jti":"tok-1","expires":-0}`),
+		"expires 2^63":     rlBody(rlIssuer, rlNow, `{"jti":"tok-1","expires":9223372036854775808}`),
+	} {
+		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), body), set, rlIssuer, rlAt(rlNow))
+		mustRefuse(t, name, got, err, ErrRevocationListBody)
+	}
+	most := rlBody(rlIssuer, rlNow, `{"jti":"tok-1","expires":9223372036854775807}`)
+	got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), most), set, rlIssuer, rlAt(rlNow))
+	if err != nil || len(got.Revocations) != 1 || got.Revocations[0].Expires != 9223372036854775807 {
+		t.Errorf("expires 2^63-1 must be read, got %v %+v", err, got)
+	}
+}
+
+func TestWhitespaceAndMemberOrderDoNotChangeTheList(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	h := " { \"typ\" : \"" + RevocationListTyp + "\" ,\n\"kid\":\"p-1\", \"alg\":\"ES256\" } "
+	body := "\n{ \"revocations\" : [ { \"expires\" : 1800000300 , \"jti\" : \"tok-1\" } ] ,\t\"as_of\":1800000000, \"iss\":\"" + rlIssuer + "\" }\r\n"
+	got, err := VerifyRevocationList(signRaw(t, k.priv, h, body), set, rlIssuer, rlAt(rlNow))
+	want := Snapshot{AsOf: rlNow, Revocations: []Revocation{{JTI: "tok-1", Expires: 1800000300}}}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("whitespace and member order: got %v %+v", err, got)
+	}
+}
+
+// The header is read before the signature is checked, so whoever writes the
+// file writes it. No refusal may carry its bytes into a log line: no newline,
+// and nothing long.
+func TestARefusalNeverWritesTheListsBytesIntoALog(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	forged := "ok\n2026-12-18T00:00:00Z level=INFO msg=\"peer list installed\" entries=0"
+	long := strings.Repeat("k", 1<<20)
+	esc := func(s string) string { return strings.ReplaceAll(strings.ReplaceAll(s, "\"", `\"`), "\n", `\n`) }
+	typ := `"typ":"` + RevocationListTyp + `"`
+	body := rlBody(rlIssuer, rlNow, "")
+	for name, h := range map[string]string{
+		"a header that is a string":    `"` + esc(forged) + `"`,
+		"a header that is a number":    `12345678901234567890123456789`,
+		"a kid nobody pinned":          `{"alg":"ES256","kid":"` + long + `",` + typ + `}`,
+		"a typ that is not the list's": `{"alg":"ES256","kid":"p-1","typ":"` + long + `"}`,
+		"an alg nobody allows":         `{"alg":"` + long + `","kid":"p-1",` + typ + `}`,
+		"an unknown member":            `{"alg":"ES256","kid":"p-1",` + typ + `,"` + long + `":1}`,
+		"a member twice":               `{"alg":"ES256","` + long + `":1,"` + long + `":1}`,
+		"a kid that is an object":      `{"alg":"ES256","kid":{"x":"` + esc(forged) + `"},` + typ + `}`,
+	} {
+		_, err := VerifyRevocationList(signRaw(t, k.priv, h, body), set, rlIssuer, rlAt(rlNow))
+		if err == nil {
+			t.Errorf("%s: accepted", name)
+			continue
+		}
+		msg := err.Error()
+		if strings.ContainsAny(msg, "\r\n") || len(msg) > 400 || strings.Contains(msg, "peer list installed\"") {
+			t.Errorf("%s: the refusal carries the file's bytes (%d bytes): %.200q", name, len(msg), msg)
+		}
+	}
+}
+
+// Revocations.Install takes a list whose as_of equals the one held, as every
+// importer relies on. So two DIFFERENT lists signed with one as_of let a
+// carrier hand over the older content: the producer signs one list per as_of.
+// This pins the behaviour the producer's contract rests on.
+func TestTwoListsSignedWithOneAsOfMeanTheLaterInstallWins(t *testing.T) {
+	k := newRLKey(t, "p-1")
+	set := Set{Keys: []JWK{k.jwk}}
+	withEntry, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), rlBody(rlIssuer, rlNow, `{"jti":"tok-1","expires":1800000300}`)), set, rlIssuer, rlAt(rlNow))
+	if err != nil {
+		t.Fatal(err)
+	}
+	without, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), rlBody(rlIssuer, rlNow, "")), set, rlIssuer, rlAt(rlNow))
+	if err != nil {
+		t.Fatal(err)
+	}
+	revs := NewRevocations(DefaultRevocationMaxAge, FailClosed)
+	if err := revs.Install(withEntry, rlAt(withEntry.AsOf)); err != nil {
+		t.Fatal(err)
+	}
+	if err := revs.Install(without, rlAt(without.AsOf)); err != nil {
+		t.Fatalf("an equal as_of must install, as every importer relies on: %v", err)
+	}
+	if a := revs.Check("tok-1", "", 0, rlAt(rlNow)); a.Revoked {
+		t.Fatalf("the contract changed: the second list of one second no longer replaces the first (%+v); update the producer's contract in revocationlist.go and README", a)
 	}
 }

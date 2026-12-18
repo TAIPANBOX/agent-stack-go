@@ -1,9 +1,11 @@
 package delegation
 
 import (
+	"crypto/elliptic"
 	"encoding/json"
 	"errors"
 	"flag"
+	"math/big"
 	"os"
 	"reflect"
 	"strings"
@@ -63,13 +65,13 @@ var revocationOutcomes = map[string]string{
 	"accept":          "the list verifies; `verified` is what it yields",
 	"too_large":       "the compact JWS is longer than max_bytes",
 	"malformed":       "not exactly three non-empty, unpadded, canonical base64url segments",
-	"header":          "the header is not a JSON object of alg, kid and typ only, each once, as strings, in valid UTF-8, with nothing after it",
+	"header":          "the header is not a JSON object of alg, kid and typ only, each once, as strings with no control character and no escaped lone surrogate, in valid UTF-8, with nothing after it",
 	"typ":             "typ is absent or not exactly constants.typ",
 	"no_kid":          "the header names no kid",
 	"unknown_kid":     "no key in the set has that kid",
 	"alg_not_allowed": "the alg is not one the named key's type and curve permit",
 	"bad_signature":   "the signature does not verify under the key the kid names",
-	"body":            "the payload is not a JSON object of iss, as_of and revocations only, each once, with entries of jti, subject, issued_before and expires only",
+	"body":            "the payload is not a JSON object of iss, as_of and revocations only, each once, with entries of jti, subject, issued_before and expires only; integers within 64 bits and never -0; strings in valid UTF-8 with no control character and no escaped lone surrogate",
 	"issuer":          "iss is not exactly the configured issuer, or no issuer is configured",
 	"no_cursor":       "as_of is absent, zero or negative",
 	"from_the_future": "as_of is more than max_skew_secs ahead of now",
@@ -92,26 +94,31 @@ func loadRevocationVectors(t testing.TB) revocationVectors {
 
 // revocationRefusalName maps an error onto the table's vocabulary.
 func revocationRefusalName(err error) string {
-	for name, e := range map[string]error{
-		"too_large":       ErrRevocationListTooLarge,
-		"malformed":       ErrRevocationListMalformed,
-		"header":          ErrRevocationListHeader,
-		"typ":             ErrRevocationListTyp,
-		"no_kid":          ErrNoKid,
-		"unknown_kid":     ErrUnknownKid,
-		"alg_not_allowed": ErrAlgNotAllowed,
-		"bad_signature":   ErrBadSignature,
-		"body":            ErrRevocationListBody,
-		"issuer":          ErrRevocationListIssuer,
-		"no_cursor":       ErrNoCursor,
-		"from_the_future": ErrRevocationListFromTheFuture,
-	} {
-		if errors.Is(err, e) {
-			return name
-		}
-	}
 	if err == nil {
 		return "accept"
+	}
+	// A slice, so the order is fixed: a map would answer at random the day an
+	// error wraps two of these.
+	for _, n := range []struct {
+		name string
+		err  error
+	}{
+		{"too_large", ErrRevocationListTooLarge},
+		{"malformed", ErrRevocationListMalformed},
+		{"header", ErrRevocationListHeader},
+		{"typ", ErrRevocationListTyp},
+		{"no_kid", ErrNoKid},
+		{"unknown_kid", ErrUnknownKid},
+		{"alg_not_allowed", ErrAlgNotAllowed},
+		{"bad_signature", ErrBadSignature},
+		{"body", ErrRevocationListBody},
+		{"issuer", ErrRevocationListIssuer},
+		{"no_cursor", ErrNoCursor},
+		{"from_the_future", ErrRevocationListFromTheFuture},
+	} {
+		if errors.Is(err, n.err) {
+			return n.name
+		}
 	}
 	return "unnamed: " + err.Error()
 }
@@ -350,6 +357,46 @@ func buildRevocationVectors(t *testing.T, keys map[string]testOnlyKey) revocatio
 		{Name: "a trailing newline", Why: "The carrier writes the body as served, and the producer serves no newline.",
 			JWS: good + "\n", Expect: "malformed"},
 	}
+	one := func(e Revocation) *Snapshot { return &Snapshot{AsOf: rlNow, Revocations: []Revocation{e}} }
+	jtiBody := func(jti string) string { return body(rlNow, `{"jti":"`+jti+`","expires":1800000300}`) }
+	raw, err := unb64(parts[2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := elliptic.P256().Params().N
+	highS := new(big.Int).Sub(n, new(big.Int).SetBytes(raw[32:]))
+	twin := append(append([]byte{}, raw[:32]...), pad(highS.Bytes(), 32)...)
+	cases = append(cases,
+		revocationCase{Name: "the (r, n-s) twin of a valid signature", Why: "ECDSA's second valid signature over the same bytes. It yields the same list, so a verifier must not refuse it: a Rust verifier that enforces low-S would answer differently.",
+			JWS: parts[0] + "." + parts[1] + "." + b64(twin), Expect: "accept", Verified: two},
+		revocationCase{Name: "whitespace and members in another order", Why: "JSON whitespace and member order carry no meaning.",
+			JWS: signRaw(t, p1, " { \"typ\" : \""+RevocationListTyp+"\" , \"kid\":\"p-1\",\n\"alg\":\"ES256\" } ",
+				"\n{ \"revocations\" : [ { \"expires\" : 1800000300 , \"jti\" : \"tok-1\" } ] ,\t\"as_of\":1800000000, \"iss\":\""+rlIssuer+"\" }\r\n"),
+			Expect: "accept", Verified: one(Revocation{JTI: "tok-1", Expires: 1800000300})},
+		revocationCase{Name: "an escaped surrogate pair", Why: "A whole pair is one character.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), jtiBody(`\ud83d\ude00`)), Expect: "accept", Verified: one(Revocation{JTI: "\U0001F600", Expires: 1800000300})},
+		revocationCase{Name: "an escaped lone high surrogate", Why: "encoding/json reads it as U+FFFD and serde_json refuses it; refused, so both agree.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), jtiBody(`\ud800`)), Expect: "body"},
+		revocationCase{Name: "an escaped lone low surrogate", Why: "As above, for the other half.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), jtiBody(`a\udc00`)), Expect: "body"},
+		revocationCase{Name: "a NUL in a jti", Why: "No control character in a string, escaped or not.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), jtiBody(`tok\u0000`)), Expect: "body"},
+		revocationCase{Name: "a newline in a jti", Why: "No control character in a string, escaped or not.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), jtiBody(`tok\n1`)), Expect: "body"},
+		revocationCase{Name: "issued_before written as -0", Why: "Go's integer parser reads -0 as 0 and serde_json reads it as a float; refused, so both agree.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-1","issued_before":-0,"expires":1800000300}`)), Expect: "body"},
+		revocationCase{Name: "as_of written as -0", Why: "As above; a body, not a missing cursor.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), `{"iss":"`+rlIssuer+`","as_of":-0,"revocations":[]}`), Expect: "body"},
+		revocationCase{Name: "expires at 2^63-1", Why: "The largest whole second a signed 64-bit integer holds.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-1","expires":9223372036854775807}`)), Expect: "accept",
+			Verified: one(Revocation{JTI: "tok-1", Expires: 9223372036854775807})},
+		revocationCase{Name: "expires at 2^63", Why: "One past it.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-1","expires":9223372036854775808}`)), Expect: "body"},
+		revocationCase{Name: "an entry with jti twice", Why: "Repeated members are refused inside an entry too.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-1","jti":"tok-2","expires":1800000300}`)), Expect: "body"},
+		revocationCase{Name: "an entry member in another case", Why: "Member names are exact inside an entry too.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"JTI":"tok-1","expires":1800000300}`)), Expect: "body"},
+	)
 	for i := range cases {
 		cases[i].Now = rlNow
 	}

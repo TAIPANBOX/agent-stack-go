@@ -117,3 +117,21 @@ Feature: A peer's revocation list, trusted only as far as the peer's own signatu
     Given the shared table of signed lists and the answer each must get
     When this verifier reads every case
     Then it answers each one as the table states
+
+  # @test:TestAnEscapedLoneSurrogateIsRefused
+  Scenario: A string two parsers would read differently is refused
+    Given a signed list whose jti is an escaped half of a surrogate pair
+    When this site verifies it
+    Then it is refused as a malformed body, since one parser would read it as a replacement character and another refuses it
+
+  # @test:TestARefusalNeverWritesTheListsBytesIntoALog
+  Scenario: A refusal does not let the peer write this site's log
+    Given a list whose header names a typ carrying a newline and a megabyte of text
+    When this site refuses it
+    Then the error quotes that value and clips it to 64 bytes
+
+  # @test:TestTwoListsSignedWithOneAsOfMeanTheLaterInstallWins
+  Scenario: Two lists signed in one second are the producer's to avoid
+    Given two different lists signed by the peer with the same as_of
+    When this site installs both, one after the other
+    Then the one installed last is the one held, which is why a producer gives a changed list a later as_of

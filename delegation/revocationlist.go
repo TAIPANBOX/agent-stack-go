@@ -13,8 +13,22 @@ package delegation
 // function decides. The carrier, the network and the file can then withhold a
 // list (it ages into the fail mode) or replay an older one (refused as
 // backwards by [Revocations.Install], or aged by its own signed moment). None of
-// them can remove an entry. Whoever can forge the list can already forge an
-// assertion, so the list adds no trust the site had not already given.
+// them can remove an entry, on one condition the producer has to keep.
+// Whoever can forge the list can already forge an assertion, so the list adds
+// no trust the site had not already given.
+//
+// # The producer's half: one list per as_of
+//
+// [Revocations.Install] takes a list whose `as_of` EQUALS the one held and
+// replaces it, because `as_of` is a Unix second and a door polling the
+// unsigned list faster than 1 Hz must not be refused (pinned by
+// TestACursorThatDidNotMoveIsAcceptedBecauseASecondIsACoarseClock, and shared
+// by every importer). So if a producer ever signs two DIFFERENT lists with one
+// `as_of`, a carrier holding both can hand over the one without the newer
+// entry, and it installs. The contract is the producer's: a list that differs
+// from one already signed carries a later `as_of` (for example
+// max(now, last signed + 1)), so two signed lists with one moment are always
+// the same list. vouchryx's signed route is where that holds.
 //
 // # Strict where [ParseSnapshot] is lenient, on purpose
 //
@@ -33,11 +47,27 @@ package delegation
 //   - a member this list does not carry is refused, which is also the only
 //     audience check a list needs: it names no audience, so a signed object
 //     carrying `aud`, `sub` or `exp` is a token, not a list;
-//   - numbers are base-10 integers, strings are strings, nothing is nested
-//     where a scalar belongs, nothing follows the one JSON value, and the bytes
-//     are valid UTF-8 (encoding/json would replace an invalid byte silently);
-//   - base64url is unpadded and canonical: a decoder that ignores the spare
-//     bits of the last character reads two different files as one signature.
+//   - numbers are base-10 integers and `-0` is not one, strings are strings,
+//     nothing is nested where a scalar belongs, nothing follows the one JSON
+//     value;
+//   - text is valid Unicode: no invalid UTF-8 byte and no escaped half of a
+//     surrogate pair (`"\ud800"`), both of which encoding/json replaces with
+//     U+FFFD silently where serde_json refuses them, so three different ids
+//     would read as one here; and no control character in a string, escaped or
+//     not;
+//   - base64url is unpadded and canonical, so each segment has one spelling.
+//     That is a property of the ENCODING and not of the signature: ECDSA's
+//     (r, n-s) is a second valid signature over the same bytes, verifies, and
+//     yields the same list, which is why nothing here depends on the bytes of
+//     the JWS beyond what it says.
+//
+// # What a refusal says
+//
+// The header is read before the signature is checked, so whoever writes the
+// file writes it, the keyless carrier included. No refusal prints a value from
+// the list as it stands: a token is named by its kind, and a string is quoted
+// with %q and cut to [maxLoggedBytes], so a refusal is one short line however
+// hostile the file.
 //
 // # What a refusal hands back
 //
@@ -114,7 +144,9 @@ var (
 //
 // so it ages from when the peer signed it rather than from when a carrier
 // delivered it, and a list older than the one held is refused there
-// ([ErrCursorWentBackwards]).
+// ([ErrCursorWentBackwards]). A list with the SAME `as_of` replaces the one
+// held, which is safe only while the producer signs one list per `as_of`
+// (see the comment at the top of this file).
 func VerifyRevocationList(jws string, keys Set, issuer string, now time.Time) (Snapshot, error) {
 	if len(jws) > MaxSnapshotBytes {
 		return Snapshot{}, fmt.Errorf("%w: %d bytes, the cap is %d", ErrRevocationListTooLarge, len(jws), MaxSnapshotBytes)
@@ -145,19 +177,19 @@ func VerifyRevocationList(jws string, keys Set, issuer string, now time.Time) (S
 		return Snapshot{}, fmt.Errorf("%w: %v", ErrRevocationListHeader, err)
 	}
 	if h.typ != RevocationListTyp {
-		return Snapshot{}, fmt.Errorf("%w: got %q", ErrRevocationListTyp, h.typ)
+		return Snapshot{}, fmt.Errorf("%w: got %q", ErrRevocationListTyp, clip(h.typ))
 	}
 	if h.kid == "" {
 		return Snapshot{}, ErrNoKid
 	}
 	key, ok := keys.Find(h.kid)
 	if !ok {
-		return Snapshot{}, fmt.Errorf("%w: %q", ErrUnknownKid, h.kid)
+		return Snapshot{}, fmt.Errorf("%w: %q", ErrUnknownKid, clip(h.kid))
 	}
 	// THE DEFENCE, as for a token: the algorithm comes from the key's type,
 	// and check bounds the curve the name promises.
 	if !allowed(key.Kty, h.alg) {
-		return Snapshot{}, fmt.Errorf("%w: %q for a %s key", ErrAlgNotAllowed, h.alg, key.Kty)
+		return Snapshot{}, fmt.Errorf("%w: %q for a %s key", ErrAlgNotAllowed, clip(h.alg), key.Kty)
 	}
 	if err := check(key, h.alg, []byte(parts[0]+"."+parts[1]), seg[2]); err != nil {
 		return Snapshot{}, err
@@ -171,7 +203,7 @@ func VerifyRevocationList(jws string, keys Set, issuer string, now time.Time) (S
 		return Snapshot{}, fmt.Errorf("%w: no issuer was configured, so no list is anybody's", ErrRevocationListIssuer)
 	}
 	if iss != issuer {
-		return Snapshot{}, fmt.Errorf("%w: got %q, want %q", ErrRevocationListIssuer, iss, issuer)
+		return Snapshot{}, fmt.Errorf("%w: got %q, want %q", ErrRevocationListIssuer, clip(iss), clip(issuer))
 	}
 	if snap.AsOf <= 0 {
 		return Snapshot{}, ErrNoCursor
@@ -207,7 +239,7 @@ func decodeListHeader(raw []byte) (listHeader, error) {
 		case "typ":
 			dst = &h.typ
 		default:
-			return fmt.Errorf("member %q is not one a list's header carries", name)
+			return fmt.Errorf("member %q is not one a list's header carries", clip(name))
 		}
 		s, err := readString(dec)
 		*dst = s
@@ -244,7 +276,7 @@ func decodeListBody(raw []byte) (Snapshot, string, error) {
 			sawList = true
 			snap.Revocations, err = readEntries(dec)
 		default:
-			err = fmt.Errorf("member %q is not one a revocation list carries", name)
+			err = fmt.Errorf("member %q is not one a revocation list carries", clip(name))
 		}
 		return err
 	})
@@ -292,7 +324,7 @@ func readEntry(dec *json.Decoder) (Revocation, error) {
 		case "expires":
 			e.Expires, err = readInt(dec)
 		default:
-			err = fmt.Errorf("member %q is not one a public entry carries", name)
+			err = fmt.Errorf("member %q is not one a public entry carries", clip(name))
 		}
 		return err
 	})
@@ -322,6 +354,9 @@ func strictDecoder(raw []byte) (*json.Decoder, error) {
 	if !utf8.Valid(raw) {
 		return nil, errors.New("not valid UTF-8")
 	}
+	if loneSurrogate(raw) {
+		return nil, errors.New("an escaped half of a surrogate pair without its other half")
+	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	return dec, nil
@@ -345,7 +380,7 @@ func readObject(dec *json.Decoder, member func(name string) error) error {
 			return errors.New("an object member has no name")
 		}
 		if seen[name] {
-			return fmt.Errorf("member %q appears twice", name)
+			return fmt.Errorf("member %q appears twice", clip(name))
 		}
 		seen[name] = true
 		if err := member(name); err != nil {
@@ -361,7 +396,7 @@ func expectDelim(dec *json.Decoder, want json.Delim) error {
 		return err
 	}
 	if d, ok := tok.(json.Delim); !ok || d != want {
-		return fmt.Errorf("want %q, got %v", want, tok)
+		return fmt.Errorf("want %q, got %s", want, kindOf(tok))
 	}
 	return nil
 }
@@ -373,7 +408,12 @@ func readString(dec *json.Decoder) (string, error) {
 	}
 	s, ok := tok.(string)
 	if !ok {
-		return "", fmt.Errorf("want a string, got %v", tok)
+		return "", fmt.Errorf("want a string, got %s", kindOf(tok))
+	}
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f {
+			return "", errors.New("a control character in a string")
+		}
 	}
 	return s, nil
 }
@@ -395,11 +435,14 @@ func readInt(dec *json.Decoder) (int64, error) {
 	}
 	n, ok := tok.(json.Number)
 	if !ok {
-		return 0, fmt.Errorf("want an integer, got %v", tok)
+		return 0, fmt.Errorf("want an integer, got %s", kindOf(tok))
+	}
+	if n.String() == "-0" {
+		return 0, errors.New("-0 is not a whole number this list carries")
 	}
 	v, err := strconv.ParseInt(n.String(), 10, 64)
 	if err != nil {
-		return 0, fmt.Errorf("%s is not a whole number of seconds", n)
+		return 0, fmt.Errorf("%q is not a whole number of seconds", clip(n.String()))
 	}
 	return v, nil
 }
@@ -410,4 +453,92 @@ func endOfValue(dec *json.Decoder) error {
 		return errors.New("data after the JSON value")
 	}
 	return nil
+}
+
+// maxLoggedBytes bounds how much of a string from the list a refusal quotes.
+const maxLoggedBytes = 64
+
+// clip cuts a string from the list to [maxLoggedBytes] for a refusal's text.
+// %q does the rest: it escapes every control character, so the result is one
+// line.
+func clip(s string) string {
+	if len(s) <= maxLoggedBytes {
+		return s
+	}
+	return s[:maxLoggedBytes] + "..."
+}
+
+// kindOf names a JSON token by its kind, never by its value.
+func kindOf(tok json.Token) string {
+	switch t := tok.(type) {
+	case json.Delim:
+		return fmt.Sprintf("%q", string(t))
+	case string:
+		return "a string"
+	case json.Number:
+		return "a number"
+	case bool:
+		return "a boolean"
+	case nil:
+		return "null"
+	default:
+		return "a value"
+	}
+}
+
+// loneSurrogate reports whether raw holds a \u escape naming one half of a
+// UTF-16 surrogate pair without the other. A backslash appears only inside a
+// JSON string, so the escapes are found without tracking strings, and `\\`
+// is stepped over whole, so the text `\\ud800` (an escaped backslash, then
+// "ud800") is not read as an escape. A malformed escape is left to the
+// decoder, which refuses it.
+func loneSurrogate(raw []byte) bool {
+	for i := 0; i < len(raw); i++ {
+		if raw[i] != '\\' || i+1 >= len(raw) {
+			continue
+		}
+		if raw[i+1] != 'u' {
+			i++
+			continue
+		}
+		v, ok := hex4(raw, i+2)
+		if !ok {
+			i++
+			continue
+		}
+		switch {
+		case v >= 0xDC00 && v <= 0xDFFF:
+			return true
+		case v >= 0xD800 && v <= 0xDBFF:
+			if i+12 <= len(raw) && raw[i+6] == '\\' && raw[i+7] == 'u' {
+				if w, ok := hex4(raw, i+8); ok && w >= 0xDC00 && w <= 0xDFFF {
+					i += 11
+					continue
+				}
+			}
+			return true
+		}
+		i += 5
+	}
+	return false
+}
+
+func hex4(raw []byte, at int) (rune, bool) {
+	if at+4 > len(raw) {
+		return 0, false
+	}
+	var v rune
+	for _, c := range raw[at : at+4] {
+		switch {
+		case c >= '0' && c <= '9':
+			v = v<<4 | rune(c-'0')
+		case c >= 'a' && c <= 'f':
+			v = v<<4 | rune(c-'a'+10)
+		case c >= 'A' && c <= 'F':
+			v = v<<4 | rune(c-'A'+10)
+		default:
+			return 0, false
+		}
+	}
+	return v, true
 }

@@ -7,7 +7,7 @@
 [![CI](https://github.com/TAIPANBOX/agent-stack-go/actions/workflows/ci.yml/badge.svg)](https://github.com/TAIPANBOX/agent-stack-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/TAIPANBOX/agent-stack-go/v2.svg)](https://pkg.go.dev/github.com/TAIPANBOX/agent-stack-go/v2)
 ![Go](https://img.shields.io/badge/go-1.27-00ADD8.svg)
-![tests](https://img.shields.io/badge/tests-433-brightgreen.svg)
+![tests](https://img.shields.io/badge/tests-439-brightgreen.svg)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Status](https://img.shields.io/badge/status-v2.0.3-success.svg)
 
@@ -241,13 +241,13 @@ err = peerRevs.Install(snap, time.Unix(snap.AsOf, 0))
 
 | Checked | Refused with |
 |---|---|
-| the compact JWS is at most `MaxSnapshotBytes` (4 MiB) | `ErrRevocationListTooLarge` |
+| the compact JWS is at most `MaxSnapshotBytes` (4 MiB, so the decoded body is at most about 3 MiB) | `ErrRevocationListTooLarge` |
 | exactly three non-empty segments of unpadded, canonical base64url, nothing else (no whitespace, no newline) | `ErrRevocationListMalformed` |
 | the header is a JSON object of `alg`, `kid` and `typ` only, each once | `ErrRevocationListHeader` |
 | `typ` is exactly `RevocationListTyp` (`vouchryx-revocations+jwt`) | `ErrRevocationListTyp` |
 | the key is the one `kid` names, and no other key is tried | `ErrNoKid`, `ErrUnknownKid`, `ErrBadSignature` |
-| the algorithm is one that key's type and curve permit, never the header's choice | `ErrAlgNotAllowed` |
-| the body is a JSON object of `iss`, `as_of` and `revocations` only, each entry of `jti`, `subject`, `issued_before` and `expires` only: no repeated member, exact case, whole numbers, no nesting, nothing after it, valid UTF-8 | `ErrRevocationListBody` |
+| the algorithm is one that key's type and curve permit, never the header's choice (an RSA key in the set admits RS256, RS384 and RS512, as for a token) | `ErrAlgNotAllowed` |
+| the body is a JSON object of `iss`, `as_of` and `revocations` only, each entry of `jti`, `subject`, `issued_before` and `expires` only: no repeated member, exact case, integers within 64 bits and never `-0`, no nesting, nothing after it, valid UTF-8, no control character and no unpaired `\uD800`-`\uDFFF` escape in a string | `ErrRevocationListBody` |
 | `iss` is exactly the issuer asked for, and an empty one asked for refuses every list | `ErrRevocationListIssuer` |
 | `as_of` is a positive Unix second | `ErrNoCursor` |
 | `as_of` is at most `RevocationListMaxSkew` (30 s) ahead of the clock passed in | `ErrRevocationListFromTheFuture` |
@@ -262,6 +262,25 @@ same bytes, and two parsers agree only where neither has a choice to make (a
 repeated member, a member in another case). The shared table of cases is
 `delegation/testdata/revocation-list-vectors.json`, minted from test-only keys so
 another language can vendor it and mint more.
+
+The encoding is checked before the signature: a list whose base64url is not
+canonical is refused as malformed whether or not it was signed, because two
+decoders must read the same bytes before a signature over them means one thing.
+A refusal never carries the list's own bytes: every value taken from the header
+or the body is quoted and clipped to 64 bytes in the error text, so a peer
+cannot choose what this site's log says.
+
+Two windows add up. A list may be signed up to 30 s ahead of this site's clock,
+and the cache treats it as complete for `DefaultRevocationMaxAge` (60 s) from
+its signed moment, so a list can read as fresh for up to 90 s after it arrives.
+
+**One list per `as_of`, and that contract is the producer's.** `as_of` is a
+Unix second, and `Install` replaces a held list with one carrying the SAME
+`as_of`, on purpose: a poller faster than once a second sees equal cursors, and
+eight repositories rely on that today. So a peer that signs a list differing
+from one it already signed must give it a later `as_of` (for example the larger
+of now and the last signed second plus one). Two different lists under one
+second are not detected here; whichever is installed last wins.
 
 ---
 

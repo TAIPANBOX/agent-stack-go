@@ -1105,13 +1105,24 @@ refactors that keep every exported signature identical, and additions to
     (encoding/json keeps the last, other parsers the first, and
     `"revocations":[...],"revocations":[]` is a full list to one and an empty one
     to the other), member names are exact (encoding/json folds case), numbers
-    are base-10 integers, nothing follows the value, and the bytes are valid
-    UTF-8. A member the list does not carry is refused, which is also why a
+    are base-10 integers within 64 bits and never `-0` (Go reads it as 0,
+    serde_json as a float), nothing follows the value, the bytes are valid
+    UTF-8, and a string holds no control character and no escaped lone
+    surrogate (encoding/json turns `\ud800` into U+FFFD in silence, serde_json
+    refuses it). A member the list does not carry is refused, which is also why a
     signed object with `aud`, `sub` or `exp` is never read as a list. An OLD list
     is not refused here: its age is the `Revocations` cache's, installed at the
     signed moment (`Install(snap, time.Unix(snap.AsOf, 0))`), and a list older
-    than the one held is refused there.
-    *(test: the nineteen tests in `delegation/revocationlist_test.go`, among
+    than the one held is refused there. A refusal quotes and clips every value
+    it took from the list to 64 bytes, so a peer does not choose what a log
+    line says.
+
+    **One list per `as_of` is the producer's half.** `Install` replaces a held
+    list with one of the SAME `as_of` (invariant 19 accepts equal cursors), so
+    a peer that signs a different list must give it a later `as_of`; two
+    lists signed within one second are not told apart here, and the later
+    install wins (`TestTwoListsSignedWithOneAsOfMeanTheLaterInstallWins`).
+    *(test: the twenty-five tests in `delegation/revocationlist_test.go`, among
     them `TestTheKeyIsTheOneTheKidNamesAndNoOther`,
     `TestTheAlgorithmComesFromTheKeyNeverFromTheHeader` (an RSA key in the set,
     where the key-type allowlist is the only guard),
@@ -1120,7 +1131,7 @@ refactors that keep every exported signature identical, and additions to
     byte); the shared table, `TestEveryRevocationListVectorIsAnsweredAsItStates`
     over `delegation/testdata/revocation-list-vectors.json`, whose keys
     invariant 36 holds; scenarios in `features/signed-revocation-list.feature`.
-    gate: `scripts/revocation-list-mutants.sh`, twenty-seven named mutants each
+    gate: `scripts/revocation-list-mutants.sh`, thirty-six named mutants each
     required to turn its named test red on an assertion, run in CI, with three
     cases in `gates-have-teeth.sh`)*
 
