@@ -491,8 +491,26 @@ subprocess.run(["git", "add", "docs/public-key.json"], check=True)')"
 run_case "test-keys: no file of test-only keys left to check" fail \
 	'./scripts/test-keys-stay-test-only.sh' \
 	"$(py 'import subprocess
-subprocess.run(["git", "rm", "-q", "delegation/testdata/agent-token-vectors.json"], check=True)')" \
+subprocess.run(["git", "rm", "-q", "delegation/testdata/agent-token-vectors.json", "delegation/testdata/revocation-list-vectors.json"], check=True)')" \
 	"measured nothing"
+
+# invariant 37: the signed revocation list's named mutants. A named test that
+# no longer checks what its mutant breaks, and a mutant whose text moved, each
+# fail the script; a comment beside the mutated text changes nothing. R13
+# alone, so each case runs one mutant.
+run_case "revocation-list-mutants: the named test stops checking what its mutant breaks" fail \
+	'REVOCATION_LIST_MUTANTS=R13 ./scripts/revocation-list-mutants.sh' \
+	"$(py 'edit("delegation/revocationlist_test.go", "\t\tmustRefuse(t, \"iss \"+iss, got, err, ErrRevocationListIssuer)", "\t\t_, _ = got, err")')" \
+	"SURVIVED"
+
+run_case "revocation-list-mutants: the mutated text moved, so the mutant measures nothing" fail \
+	'REVOCATION_LIST_MUTANTS=R13 ./scripts/revocation-list-mutants.sh' \
+	"$(py 'edit("delegation/revocationlist.go", "\tif iss != issuer {", "\tif issuer != iss {")')" \
+	"measured nothing"
+
+run_case "revocation-list-mutants: a comment beside the mutated text" pass \
+	'REVOCATION_LIST_MUTANTS=R13 ./scripts/revocation-list-mutants.sh' \
+	"$(py 'edit("delegation/revocationlist.go", "// canonicalB64 refuses padding", "// canonicalB64 refuses (only) padding")')"
 
 echo
 if [ -n "$(git status --porcelain)" ]; then

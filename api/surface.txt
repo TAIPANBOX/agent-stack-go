@@ -16,6 +16,8 @@ delegation: const FailOpen
 delegation: const MaxActorsWithSubject = MaxDepth - 1
 delegation: const MaxDepth = 32
 delegation: const MaxSnapshotBytes = 4 << 20
+delegation: const RevocationListMaxSkew = 30 * time.Second
+delegation: const RevocationListTyp = "vouchryx-revocations+jwt"
 delegation: const Window = 60 * time.Second
 delegation: func (b Basis) IsFallback() bool
 delegation: func (b Basis) String() string
@@ -48,6 +50,7 @@ delegation: func Thumbprint(j JWK) (string, error)
 delegation: func Verify(token string, o Options) (Verified, error)
 delegation: func VerifyAccess(token string, o AccessOptions) (VerifiedAgent, error)
 delegation: func VerifyRelayedAccess(token string, o AccessOptions) (VerifiedAgent, error)
+delegation: func VerifyRevocationList(jws string, keys Set, issuer string, now time.Time) (Snapshot, error)
 delegation: func VerifyToken(token string, set Set) (map[string]any, error)
 delegation: func VerifyWith(token string, key JWK) (map[string]any, error)
 delegation: type AccessOptions struct {   Keys	Set  Issuer	string    Audience	string   Now	time.Time    Proof	string Method, URL	string    Proofs	*ReplayCache     Revoked	func(jti, subject string, issuedAt int64) bool }
@@ -86,6 +89,13 @@ delegation: var ErrNotYetValid = errors.New("delegation: the token was issued fu
 delegation: var ErrPrivate = errors.New("delegation: the proof's jwk carries a private member")
 delegation: var ErrReplay = errors.New("delegation: this proof has been presented before")
 delegation: var ErrReplayCacheFull = errors.New("delegation: the proof replay cache is full, so single use can no longer be promised")
+delegation: var ErrRevocationListBody = errors.New("delegation: the signed revocation list's body is not a revocation list")
+delegation: var ErrRevocationListFromTheFuture = errors.New("delegation: the signed revocation list describes a moment too far ahead of this clock")
+delegation: var ErrRevocationListHeader = errors.New("delegation: the signed revocation list's header is not the one a list carries")
+delegation: var ErrRevocationListIssuer = errors.New("delegation: the signed revocation list was not issued by the expected issuer")
+delegation: var ErrRevocationListMalformed = errors.New("delegation: the signed revocation list is not a compact JWS")
+delegation: var ErrRevocationListTooLarge = errors.New("delegation: the signed revocation list is over the size cap")
+delegation: var ErrRevocationListTyp = errors.New("delegation: the signed revocation list's typ is not " + RevocationListTyp)
 delegation: var ErrRevoked = errors.New("delegation: this delegation has been revoked")
 delegation: var ErrSelf = errors.New("delegation: an actor may not delegate to itself")
 delegation: var ErrSignature = errors.New("delegation: the proof is not signed by the key it carries")

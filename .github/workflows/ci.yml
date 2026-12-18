@@ -148,6 +148,20 @@ jobs:
         working-directory: agent-stack-go
         run: ./scripts/gates-have-teeth.sh
 
+  # Invariant 37's named mutants: each planted alone in the signed revocation
+  # list's verifier and required to fail the test named beside it on its
+  # assertions (scripts/revocation-list-mutants.sh).
+  revocation-list-mutants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.5"
+          cache: true
+      - name: every named mutant is killed by its named test
+        run: ./scripts/revocation-list-mutants.sh
+
   security:
     runs-on: ubuntu-latest
     steps:

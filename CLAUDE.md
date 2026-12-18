@@ -115,6 +115,7 @@ go build ./...
 ./scripts/reproducible-build.sh
 ./scripts/checkpoint-vectors-in-sync.sh   # invariant 30; needs agent-passport checked out beside this repo
 ./scripts/test-keys-stay-test-only.sh   # invariant 36
+./scripts/revocation-list-mutants.sh   # invariant 37
 ./scripts/gates-have-teeth.sh   # invariant 14; needs a clean tree, run it after committing
 ```
 
@@ -323,8 +324,8 @@ had one, is worse than an absent invariant.
     harness version differ only in how many layers of quoting sit between the
     text and python. So every mutation asserts it applied: a case whose edit
     changed nothing is a failure, not a pass.
-    *(gate: `scripts/gates-have-teeth.sh`, 43 cases: twenty-two real faults each
-    gate must catch, nine non-faults they must not, and twelve subjects taken away
+    *(gate: `scripts/gates-have-teeth.sh`, 46 cases: twenty-four real faults each
+    gate must catch, ten non-faults they must not, and twelve subjects taken away
     entirely, where the gate must say it measured nothing rather than report
     OK. It said 12 until `features-are-bound.sh` arrived on 2026-08-26 with four
     cases of its own, it said 16 until the version-badge half of
@@ -339,7 +340,9 @@ had one, is worse than an absent invariant.
     `reproducible-build.sh` brought five of their own. It said 35 until
     2026-10-18, when the keyclient layering rules arrived with two faults and one
     non-fault, and it said 38 until the test-only key gate (invariant 36) arrived
-    the same day with three faults, one non-fault and one subject taken away.
+    the same day with three faults, one non-fault and one subject taken away,
+    and it said 43 until the signed revocation list's mutants (invariant 37)
+    arrived on 2026-12-18 with two faults and one non-fault.
     `./scripts/gates-have-teeth.sh | grep -c '^ok '` is the command. The third non-fault arrived on 2026-08-26 and is the first here that
     runs a gate under a HOOK'S ENVIRONMENT rather than in a plain shell,
     because the fault it pins exists only there: `schemas-in-sync.sh` reads
@@ -1080,6 +1083,61 @@ refactors that keep every exported signature identical, and additions to
     product file naming the table, a public key outside testdata which must NOT
     fire, and no file of test-only keys left, which must say it measured
     nothing. test: `TestTheVectorsFileNamesItsKeysTestOnlyAndPinsTheConstants`)*
+
+37. **A peer's signed revocation list is verified whole or not at all, and only
+    by the key its `kid` names.** `VerifyRevocationList` reads the compact JWS a
+    peer serves at `/v1/revocations.jws` and checks, in order: at most
+    `MaxSnapshotBytes`; three non-empty segments of canonical unpadded
+    base64url and no other byte (encoding/base64 skips `\r` and `\n` even in
+    Strict mode, so the alphabet is checked before any decoder runs); a header
+    of `alg`, `kid` and `typ` only; `typ` exactly `RevocationListTyp`; the key
+    `Set.Find` returns for the `kid` and no other; an algorithm the key's type
+    and curve permit (`allowed` and `check`, as for a token); the signature; a
+    body of `iss`, `as_of` and `revocations` only, each entry of `jti`,
+    `subject`, `issued_before` and `expires` only, in the shapes vouchryx's
+    store accepts; `iss` exactly the issuer asked for, and none asked for
+    refuses every list; `as_of` positive and at most `RevocationListMaxSkew`
+    (30 s) ahead of the clock the caller passed. Every refusal is one named
+    error and the zero `Snapshot`.
+
+    The body is decoded strictly where `ParseSnapshot` is lenient, and the
+    difference is the point: a repeated member is refused rather than resolved
+    (encoding/json keeps the last, other parsers the first, and
+    `"revocations":[...],"revocations":[]` is a full list to one and an empty one
+    to the other), member names are exact (encoding/json folds case), numbers
+    are base-10 integers within 64 bits and never `-0` (Go reads it as 0,
+    serde_json as a float), nothing follows the value, the bytes are valid
+    UTF-8, and a string holds no control character and no escaped lone
+    surrogate (encoding/json turns `\ud800` into U+FFFD in silence, serde_json
+    refuses it). A member the list does not carry is refused, which is also why a
+    signed object with `aud`, `sub` or `exp` is never read as a list. An OLD list
+    is not refused here: its age is the `Revocations` cache's, installed at the
+    signed moment (`Install(snap, time.Unix(snap.AsOf, 0))`), and a list older
+    than the one held is refused there. A refusal quotes and clips every value
+    it took from the list to 64 bytes, so a peer does not choose what a log
+    line says.
+
+    **One list per `as_of` is the producer's half.** `Install` replaces a held
+    list with one of the SAME `as_of` (invariant 19 accepts equal cursors), so
+    a peer that signs a different list must give it a later `as_of`; two
+    lists signed within one second are not told apart here, and the later
+    install wins (`TestTwoListsSignedWithOneAsOfMeanTheLaterInstallWins`).
+    *(test: the twenty-five tests in `delegation/revocationlist_test.go`, among
+    them `TestTheKeyIsTheOneTheKidNamesAndNoOther`,
+    `TestTheAlgorithmComesFromTheKeyNeverFromTheHeader` (an RSA key in the set,
+    where the key-type allowlist is the only guard),
+    `TestTheBodyIsDecodedStrictly`, `TestTheCompactFormIsExact` and
+    `TestAHostileListNeverVerifiesAndNeverPanics` (every cut and every changed
+    byte); the shared table, `TestEveryRevocationListVectorIsAnsweredAsItStates`
+    over `delegation/testdata/revocation-list-vectors.json`, whose keys
+    invariant 36 holds; scenarios in `features/signed-revocation-list.feature`.
+    gate: `scripts/revocation-list-mutants.sh`, thirty-six named mutants each
+    required to turn its named test red on an assertion, run in CI, with three
+    cases in `gates-have-teeth.sh`)*
+
+    @decided 2026-12-18: a peer site's revocations are read for every peer line,
+    signed by the peer and verified with the peer key set already pinned, and
+    this module holds the one verifier so a second consumer never writes its own.
 
 ## Coverage floor
 
