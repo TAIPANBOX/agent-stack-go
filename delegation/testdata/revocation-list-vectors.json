@@ -78,7 +78,7 @@
       "name": "a list signed by the pinned key verifies",
       "why": "The shape vouchryx serves at /v1/revocations.jws. If this refuses, every peer exchange is refused.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A",
       "expect": "accept",
       "verified": {
         "revocations": [
@@ -99,7 +99,7 @@
       "name": "an empty list is a list",
       "why": "Nothing revoked is a real answer and must come back as an empty, non-null list.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.l6V4_KEChmW3jyLnhRhkDDGOAx5vtL3Q1dk9xoktW1NgruMB-TTTE5AI4VYOUxO9eX5SXqTfo7xqMiCB7_Kd4Q",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.dCIS7PqUzO5A7ZJE9ZN2mApoIAqYGSkdBbI3EmesvZxq97LxI5tPBQMBUPJ8gjBioZHy6GPLIYegK2di0KuP2w",
       "expect": "accept",
       "verified": {
         "revocations": [],
@@ -110,7 +110,7 @@
       "name": "the second pinned key verifies under its own kid",
       "why": "A rotation: the set holds two keys and the kid names the one that signed.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMiIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UbOU85cD8v3KLA4gTnpmkE6hQY9DSmLtfQLdqsYPITJLB3L0ZvPt9YCojXS3MVbfHvpWov0euObwvwBBIbTQfA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMiIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.AgE9COW04yqvV4-ZynUHmyvAVfs_aHfxnujJVuPm_tTev9QwsNKk6aEyfFlY6ggOX-uN0Kjj24gTlctGsvqqFw",
       "expect": "accept",
       "verified": {
         "revocations": [
@@ -131,7 +131,7 @@
       "name": "as_of exactly at the skew bound",
       "why": "The bound is inclusive: as_of = now + max_skew_secs is accepted.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDMwLCJyZXZvY2F0aW9ucyI6W119.hm5foHfs4DWn7PJhYxORhAXTGfEo0fteBre9i_LdyACcSQucZ-RekRKhkZplkss43wp6_VvxhEB3h3TOE9ENDg",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDMwLCJyZXZvY2F0aW9ucyI6W119.9JxdY-j_gwzUmVqh7hKP597S6ofv3jkUdNAGP-LYxMDWp0_JI6McKWuxjP_2Il0CbsZU_cRKBYcnRHUJRVsx5A",
       "expect": "accept",
       "verified": {
         "revocations": [],
@@ -142,7 +142,7 @@
       "name": "an hour-old list is still a list",
       "why": "Age is the cache's business: installed at its signed moment, a hit stands and a miss falls to the fail mode.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk2NDAwLCJyZXZvY2F0aW9ucyI6W119.8-0X61TrpTAci_phOHPggnfzH5YgOqR6R3Iliu0MD-M3cv4Zd3FVKlrMibNjLIu06SpTs4DlJf6Cw6f9R5xiqQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk2NDAwLCJyZXZvY2F0aW9ucyI6W119.dIqFEBqHYEGziXrME92YMynviDolqrVXZWIEASX160bt6A7Kmwlf_olTo2kAIsh1MtgoOKSGhzqsUSSuxvkb2Q",
       "expect": "accept",
       "verified": {
         "revocations": [],
@@ -153,7 +153,7 @@
       "name": "a jti entry that also names its subject",
       "why": "vouchryx's store accepts a token entry carrying its subject.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTIiLCJzdWJqZWN0IjoiYWdlbnQ6Ly9wZWVyL3RyaWFnZSIsImV4cGlyZXMiOjE4MDAwMDAzMDB9XX0.yZv1cUYy-DFH6EhbgcnKcVJwAM4Dt5S3cC7KRRmS0R-87KOj2dj7wT7zrxKZC-yCNkQw57Tfrt2uMQSGq7qUOQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTIiLCJzdWJqZWN0IjoiYWdlbnQ6Ly9wZWVyL3RyaWFnZSIsImV4cGlyZXMiOjE4MDAwMDAzMDB9XX0._3qqYnFlj-O4CAb34zxGpncToFQDILXrxCubzcWIYpEi2iFnwUGgMpdg8fQPTWIyCJDBTjwZ24rID8ahnhzOmw",
       "expect": "accept",
       "verified": {
         "revocations": [
@@ -170,35 +170,35 @@
       "name": "one second past the skew",
       "why": "A list from the future would read fresh for longer than it is.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDMxLCJyZXZvY2F0aW9ucyI6W119.Xe5v_QDN7NATQWIV5AnJx0jpXeza_HfnxPmtMdzfllPgu9uDF11ie_49octNgZa-iB76KpoobmUUBpae_Ro7Ig",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDMxLCJyZXZvY2F0aW9ucyI6W119.CcXVk3i4qXD0MvhG9BkwOOjsk5T-qgq8Koo3svadAH2quDW9QmH8poPBG46dEgJJMtj_aJUSHLte_XpzTwSx0w",
       "expect": "from_the_future"
     },
     {
       "name": "as_of zero",
       "why": "No cursor: it can neither be ordered nor aged.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjowLCJyZXZvY2F0aW9ucyI6W119.uwZqHgfh9E0pLa8joZ-gaUpjksT9av_qy4pPmmF1DdN2FpVsrx4nuCvkjJjPyFk899Se1F9LkrdWU_F6gsXnPQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjowLCJyZXZvY2F0aW9ucyI6W119.uGbe3pikJi1todmEHqPihwWNl5XPJFNybvutJW8nYK2YzbXTjbojLWLy-g52BZm-VqNEQQsPKGG4F6W9DFs9qA",
       "expect": "no_cursor"
     },
     {
       "name": "no as_of member",
       "why": "No cursor.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsInJldm9jYXRpb25zIjpbXX0.JQxJ28Q24kOVZaTVGrCXmH1QhLUIyufxl6KrQK4cg65jbfwG9I_Fhg__d_21kZDuWvZwEPGT9mk_cadxAk8siA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsInJldm9jYXRpb25zIjpbXX0.8Cxq-HphzQemMLRmIqZqu9VUc9cLNHCIKE2rNq7AzGlWCfAQybVPT1UWevZeks7k4xRiecQvhzx8BLEk_i3lJA",
       "expect": "no_cursor"
     },
     {
       "name": "another issuer",
       "why": "A list is the peer's only if its iss is exactly the peer's.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4Lm90aGVyLmV4YW1wbGUiLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.O6bjqdlVdk4aqxTRNmBmDE9jJs47QzByY9UTvp9kVAdeIciSq0ePy7963LZtUllp1TCBuAzWDyhr_qSKj_It4g",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4Lm90aGVyLmV4YW1wbGUiLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.USlEPyy1NHnON-mfJjDy3577X9w4J4FJQ9_e0AJ-IFpLNvFZRqaJS70iVTecCEa0Xee3CONDNmTrVhgZux1L0A",
       "expect": "issuer"
     },
     {
       "name": "the issuer with a trailing slash",
       "why": "Exact, not normalised.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZS8iLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.fSg82kH1jZzDw6i16EwJ90KjPNR-yPdBZueqYAJXPnfIRsXQsGQOH21N7_WVP9df90p7Q1pLgiCa83skaVF6cA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZS8iLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.g8Ek1paCHt2VeiQOuqowjpXz8s_gVGFKuwKJlcTY_TM7eTVcbeQr1tHbVzREb8RlAQMWcsJ_msFveRMDGiDSAA",
       "expect": "issuer"
     },
     {
@@ -206,77 +206,77 @@
       "why": "A verifier with no issuer refuses everything, even a list whose iss is empty too.",
       "now": 1800000000,
       "issuer": "",
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiIiLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.8vL0Ucd773_8m-YaCbNcfi05GV5uHK5r1EDcw_wEHsSwBommFKsU8NeQjZi0_Ea4_bs7B0NPT40hS-9r7nxCmw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiIiLCJhc19vZiI6MTgwMDAwMDAwMCwicmV2b2NhdGlvbnMiOltdfQ.P63mh1MzfnlkUGkk6eURWHH3uSWtRon-y9FbD5NgChyoGfagdzVCy7UheZnXL2LVKVofWKFCIcfQN5FuFYNwaA",
       "expect": "issuer"
     },
     {
       "name": "typ JWT",
       "why": "A delegation token's typ: a token is never a list.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.sJw3N-sSQQPqOrQ9qDpYwJaEG0InIaMaa4vEqcFzY3SxhlvgQXzIPOKqDTJukA5AxGg1EOYMsl7F22Y2hlCVww",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.19gnMItk5PHSvNipxcTIuxMM8KBD3IUI9_EZy2oE91rX215aSnEV7DNelXZl__kqf2y416x8MrTBtHpEr8J-2Q",
       "expect": "typ"
     },
     {
       "name": "typ at+jwt",
       "why": "An agent token's typ.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6ImF0K2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.1TY7l82ztNL60ooDYDd8vly5t5dUMc_W7oC9RQfJPX3DYt9XBpw8jPr5dYBohnY_2rimdnx64XxX-xCwvWP8qA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6ImF0K2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.rhhXHcDsSjrSrulzslhTBq7N_S2SeJdTGU6mnR1zOukFXyk26u4voh7PegAFYF9Oj7H8H8uIW3pvZ3BBcl6-4g",
       "expect": "typ"
     },
     {
       "name": "typ in another case",
       "why": "Exact, not case-folded.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6IlZvdWNocnl4LVJldm9jYXRpb25zK0pXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.TIvOrbFpjrrmhn2f4lLQXgE8tC0GNPboVOXIyybTLip2CDDe3LYs4iNhOjv7XnvxGCPq4S2MYQNQe0YRU7usNQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6IlZvdWNocnl4LVJldm9jYXRpb25zK0pXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.4xZivNmPCt66QbrYaVhyVO5UdBzXQxvKVSSErkKk6n_i5GuHog9PpKXPuPpUlSuQVgtCeAzAvuPqeWAaib6QWg",
       "expect": "typ"
     },
     {
       "name": "typ with the application/ prefix",
       "why": "Exact: the one spelling the producer writes.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6ImFwcGxpY2F0aW9uL3ZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.CZSmhCEjSnEt-xt9OEn_JI8NFC9hIEn2sogHsTSPccNj9qjob0ltKZcZgfJH1jd-BaZ6h1I9hjm3J8US6AlqCA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6ImFwcGxpY2F0aW9uL3ZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119._L3KZlbKYSElJkvubUrDA27d_okSmKUAs23gdWZTD-9yHiJjLqWEDJ5rGwuKOixvEpfQUMIG-iEDA9xa1jd5lQ",
       "expect": "typ"
     },
     {
       "name": "no typ",
       "why": "Absent is not exact.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.1aQLxH8gt7TQQCUW-4ZcyPLMTG4Y07txhPtJDY4Z20Sap4lxEGPaKehpriZeFnsMDPuWVReOrTzIkYMxAgUJug",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.mEaNyetru1FSBsuwrqCUsbSlWDSxur6MpgYlhVGGjoZ3YRX5cbb5hrn_ePbObHU1AbBoElI2I7ZFjpxpaLDgXg",
       "expect": "typ"
     },
     {
       "name": "no kid",
       "why": "Nothing names a key, and no key is tried in its place.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.pSTcrl69vNqYOYwTXpQ7qtYenphoRAO69yW9a_acKkpZJZZbuTy_gFJpzxrB7jmaGx_eRwC3-WQqTmG3bWIJVg",
+      "jws": "eyJhbGciOiJFUzI1NiIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.dau1f3zTOn4RkJ9AUDuh_HYS9zgYCQMYH8NbqNXsLao5tTZBWB_ySlNu1ZgNLAhJThLTYQVfvo8ZBr5faZEJ2Q",
       "expect": "no_kid"
     },
     {
       "name": "a kid the set does not hold",
       "why": "By kid only.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtOSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.im24KflrIlgrThh2uYUUDpIMtAtaaPn1cHgcEqe3TDRyQkCVpbvM2K4Tw9nY16CJiDRwcd8iOoORl8-Vpdqj8w",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtOSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.SXlgt15XxpT0BgC0YeNblDg4KCJtm6z7rlFMzUighHjWIcIzTNnW9iXfzj__tAw2Tu5Opyjwc__yNfOgNO_7nQ",
       "expect": "unknown_kid"
     },
     {
       "name": "signed by p-2 under kid p-1",
       "why": "The kid names the one key tried; a verifier that tried every key would accept this.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.CM1GNfHO2oVACBTgIVNortLolw0wRwGAKObzwv3fFegZBT76_8LzQizhen_iMat2obXwYX21VwSrisFKfk87lQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.3RmlDloJLLWl-VRjgete1KkBCqCJndh3pdsdatTvckO3BHTJIBkjsFq0O06f3Atmw7GitJNFGdBe_JWEWQO5NQ",
       "expect": "bad_signature"
     },
     {
       "name": "a stranger's key under kid p-1",
       "why": "A key nobody pinned.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.UQSf2YtBjh8KzWNouFH1CbxXLtBpclJhWmp4nMaJgwq6GcmDoGGrU2tdFMjwj9dlDC8J8QPa_EOS_E8dJMYzYA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119._tMVmAzwBlm4tOtaGO5GLVw6tjbFsbATfGG4e4rSzLkngiXbToB94RynFf6RKkdLFWCtwB9GOLQupiQcFh7xOA",
       "expect": "bad_signature"
     },
     {
       "name": "the entries removed under the old signature",
       "why": "The carrier can withhold, never edit.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W119.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W119.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A",
       "expect": "bad_signature"
     },
     {
@@ -297,147 +297,154 @@
       "name": "ES384 named for a P-256 key",
       "why": "ES384 names P-384 and nothing else.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzM4NCIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.N4alBhRESPYbPvuTCzzS9H6I3bR2MuHuecJ8fYiSkjmlQ1CBHgzynU0HFkgsRgn9IJ6HPw-KErQhtoscyZsupw",
+      "jws": "eyJhbGciOiJFUzM4NCIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.9FNzku0UDMHGl5s6HnionKrgrNAN29w_KDY8rwEghgbimCLLfvRqbtXJtr0yp8FDJXQPybW8_LfA5eGw6B2CIg",
       "expect": "alg_not_allowed"
     },
     {
       "name": "typ twice, the last one JWT",
       "why": "A parser that keeps the last member reads a token here; duplicates are refused.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.EZNB_aMg_vyXRNqC2dIclYdZH3Zq_rOgDPC4QYQjCCYTslX8Mwt2PNrAbqffrofwMIaLGX_msKjtPRoCoTF23A",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.vT4T7WzY7mSM6Nzhe9SWISSDGiav2YjjkVWv4CRf24uR__uO8yRtZW00LIBDb7b7F0AVDuVhMupIpB-hH85j8Q",
       "expect": "header"
     },
     {
       "name": "a jwk member in the header",
       "why": "The key is the pinned one, never one the list carries.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCIsImp3ayI6eyJrdHkiOiJFQyJ9fQ.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.1eWS33TKa5XS076PE0sJaoUOd_RBoRkzRQESwK7Lequ8ylVCDMGBY5TcJ6SFMCcxVMnjlNSb5t8DE6qDSFrMrQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCIsImp3ayI6eyJrdHkiOiJFQyJ9fQ.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.rPlT1XXbnfqp1GukmYR3T3wjmvNViV5-h8GKZExEwEhtyRX6YP8KxEWe1TWrVUrIGEyqVnc19d0EmxHPymSh2g",
       "expect": "header"
     },
     {
       "name": "revocations twice, the second empty",
       "why": "A parser that keeps the last member reads an empty list.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfV0sInJldm9jYXRpb25zIjpbXX0.uEC-G949n3_Z_dyaJL_1o90XNFQmtjg-CAHaCm2EKYg15FLc1xUoXycEX5lFGEj5Sgwb7OosqI8QmIPgFjTZnw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfV0sInJldm9jYXRpb25zIjpbXX0.ALb8I8yFUL6zVxOkUHypBBFySU_pA2a2eM5s6Ww9f94l02fUDDkt3HbxcQANhoQDfO3r_DaYcwnCl7mIKIbi3w",
       "expect": "body"
     },
     {
       "name": "iss twice by an escaped spelling",
       "why": "Duplicates are judged after escapes are decoded.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4Lm90aGVyLmV4YW1wbGUiLCJcdTAwNjlzcyI6Imh0dHBzOi8vdm91Y2hyeXgucGVlci5leGFtcGxlIiwiYXNfb2YiOjE4MDAwMDAwMDAsInJldm9jYXRpb25zIjpbXX0.V4LtjB6YjqMJoCrz2MIlp7pWtUQjoq9_76F4bMFyeMSPG2RDqAH_E_oRrkTm7vZFq9oEn6FWLIkVr84P7x6DEQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4Lm90aGVyLmV4YW1wbGUiLCJcdTAwNjlzcyI6Imh0dHBzOi8vdm91Y2hyeXgucGVlci5leGFtcGxlIiwiYXNfb2YiOjE4MDAwMDAwMDAsInJldm9jYXRpb25zIjpbXX0.viOBimo5360BZTS88MYbmUEBsoTdrjN9AInlHOwB699QhF7JKUvTUFLa4cZAVAofCNKvrua3HPYifstNnAwFyA",
       "expect": "body"
     },
     {
       "name": "iss in another case",
       "why": "Member names are exact, as encoding/json alone would not make them.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJJU1MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.sqjAswEQKo9Uf3UGE8C7_38ysUgPRzCvUX1Z7AoTql_GME7235NuxprsZ68k1Rta9IRe4QbkybsQ7Jjj5GYEGQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJJU1MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119.rFWcv8B3m5sp9Hr_JhtA6HCZW_qtpCRRTnwxxe5VvECNnB7lH8kKtbL_nK-hNQaEJfJWVsaJaG45TbGiCFkAaA",
       "expect": "body"
     },
     {
       "name": "an aud member",
       "why": "A list has no audience; a body with members a list does not carry is not a list.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJhdWQiOiJodHRwczovL3ZvdWNocnl4LmhlcmUuZXhhbXBsZSIsInJldm9jYXRpb25zIjpbXX0.PhOdgiESmVL-MuMmYQLWXjX8dpOCNeYzIP8inVlPlyBKPIiEReD3Zrg_FHfjHWKj0Hvvp4xjYJpKT2TiHseN2A",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJhdWQiOiJodHRwczovL3ZvdWNocnl4LmhlcmUuZXhhbXBsZSIsInJldm9jYXRpb25zIjpbXX0.P9FWzBYAnqA1VIhFvAFdX0IflwH4HmbqbAykq8DMdhVdUYu0SDh5Ihpb4miKg_MfcYsWkS1r3ZB-pHT4q9_rPw",
       "expect": "body"
     },
     {
       "name": "an entry carrying actor and reason",
       "why": "The signed list carries the public entry and nothing more.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwLCJhY3RvciI6Im9wcyIsInJlYXNvbiI6IngifV19.4WlsOWjk4y3hATdn7lFy1KUtW5A7CYQrvcHqRq0Y4TxsQAkrGEayyst-HAHGiMBeXQIy_kfBTzEsi76lB6yOiw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwLCJhY3RvciI6Im9wcyIsInJlYXNvbiI6IngifV19.7Z7H8weUbewKqBh1jomQJUtGz0GIvQXid6oF7Jy0No-8wxa2tuJfZF7AESmdaN5Zg0N5GeB0C1iAhfXDWCQ5iQ",
       "expect": "body"
     },
     {
       "name": "a null entry",
       "why": "A null is not an entry and is not skipped.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSxudWxsXX0.6qidfH5MAPnqEvixROkEZGqBNWhrmS86kBJlsoeycbA2t9zXWI89QS-TFad1px626TwgoEMApfpSJYptuQhEYw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSxudWxsXX0.x2O90l8MTymRaTo_lL0rnQHId7PiFwB0eMdQpFczH25WwQcZn4Wc0SrKHYYSzy3FnEThCm_l9AA7Xi1DTHEi4Q",
       "expect": "body"
     },
     {
       "name": "revocations null",
       "why": "Absent or null is not an empty list.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6bnVsbH0.Qn59cyo3D2UKv7ln07gU1RWyfPixNhmuG7U2K-YOoWIWTVfCjMhF0EK4zWONtBZU7oWNVH33H3PZc3kxD-wJuw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6bnVsbH0.MtmrvVTslDLkXLEdUYJHIWX4vl1m2geqgXhq7OhBJf360H8Oi21QCG5C61wYARaUe9C5fq-9bf3fELILN8rigA",
       "expect": "body"
     },
     {
       "name": "revocations nested",
       "why": "Nesting where an entry belongs.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W1t7Imp0aSI6InRvay0xIiwiZXhwaXJlcyI6MTgwMDAwMDMwMH1dXX0.Uu3IxLmSuW76IsXqxLDf5gZSHY04ZZKFSPbCuipjpiAwvuRQw2oLe8tOuUfW3mVIKiKQqllv7J8z1IP6Nv2bYw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W1t7Imp0aSI6InRvay0xIiwiZXhwaXJlcyI6MTgwMDAwMDMwMH1dXX0.8vqe1tSFJY2b0o1MWLnpM-AGpd5i16EafhSxj-C8MaPRadJg5MsAJS0pzryOenI081R5HIqIC749btGVCI_yvQ",
       "expect": "body"
     },
     {
       "name": "a jti that is an object",
       "why": "Nested JSON where a string belongs.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjp7ImlkIjoidG9rLTEifSwiZXhwaXJlcyI6MTgwMDAwMDMwMH1dfQ.KNOCX9OypSbjOTPEDa6Pdmpm8FIV9RB5Gz_1LD70EhaDGvmspsdG4KkvFzdSqY0_n6ehtM84duMgbb64FqsXXg",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjp7ImlkIjoidG9rLTEifSwiZXhwaXJlcyI6MTgwMDAwMDMwMH1dfQ.cGA6GyisvNOO-TIZG38lX34HVaYuG52SOY6VyJR43dyMOZ1GkMzL6YgvGs3Ll98VeWtiHoJzgVQtg5HQeFRq6Q",
       "expect": "body"
     },
     {
       "name": "an entry naming nothing",
       "why": "An entry with no token and no subject matches nothing and is not one the producer writes.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3siZXhwaXJlcyI6MTgwMDAwMDMwMH1dfQ.CZ19NyjpAuTHofwsVNm8t1VryeUqkJfTHtJ8BzKJat3y0jBENtQBEqata1q_FXEhlu8hzaMLPMX7m5NkF4dnlQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3siZXhwaXJlcyI6MTgwMDAwMDMwMH1dfQ.QPRH1ZpjFReNrgmY84Cbx5Eictk_7qe8qccYLJgloeKeNwHw7ZWbAaIowdwxvuu-c4mAjPgKs0K6v_TmPwEBbg",
       "expect": "body"
     },
     {
       "name": "a subject with no moment",
       "why": "A subject entry revokes what was issued at or before its moment, so it needs one.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sic3ViamVjdCI6ImFnZW50Oi8vcGVlci90cmlhZ2UiLCJleHBpcmVzIjoxODAwMDAwMzAwfV19.x-ZW0vcVlRx7sZMXoS2y-4tayPuJbyiyty6uq8PyiMayTky89C_4gJq48zAzBRZlBSJYPmHdzDbRg3OolH7IXA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sic3ViamVjdCI6ImFnZW50Oi8vcGVlci90cmlhZ2UiLCJleHBpcmVzIjoxODAwMDAwMzAwfV19.jHKIrrCvtUTWzh74vktGSF4T2FYiat8f0LeUMZ95WDGwYtlE1maWzVLpYS1jtX5KiwhCF2yZzUQLKYlY5zYL9Q",
       "expect": "body"
     },
     {
       "name": "an entry with no expiry",
       "why": "The producer always states one.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEifV19.zXQdriU5D9ar4mqc4ALCVCUZPFs4sPzppOWapV3ZqriDEM6N_c4E3mo5bzqaiyPtzmO8iYIKgWJHsDrfSiKvLQ",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEifV19.TA3Snfa-HFxSQ1E9jZGEXtG8VN1oXM1eY_tBx1_xhLXZQaskDNJygsCfpWRXdvDJ79rzxCyW8aWXLknVRwDevA",
       "expect": "body"
     },
     {
       "name": "as_of written as a float",
       "why": "Unix seconds are integers; 1.8e9 is not one in this grammar.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxLjhlOSwicmV2b2NhdGlvbnMiOltdfQ.7TO5S_W6jcyL-B6X0rdOantAZYhcAj-z7j0ktYjAWlMREpNOZwexzhJWLPesukDvKIRXbhPnLJyJuNii49Xjzw",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxLjhlOSwicmV2b2NhdGlvbnMiOltdfQ.5TSDI0Rp_GhYr7JvY--2oo0NdKiM9alyOOzh2nFsMRjHUGLwFCEgy2MJ3eJGPIbeZ2zqagC1GkZXXqiCJL2b3Q",
+      "expect": "body"
+    },
+    {
+      "name": "invalid UTF-8 in an id",
+      "why": "A parser that replaces the byte with U+FFFD reads a different id than one that refuses it.",
+      "now": 1800000000,
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLf8iLCJleHBpcmVzIjoxODAwMDAwMzAwfV19.f7pAkK56XZdZazifJBhKl_QsU4rZBYdiZyNT2vyTjtW_mkxxbBFicFAkj83HlaktBbfHVGQO8pbXA6b7p619Eg",
       "expect": "body"
     },
     {
       "name": "trailing data after the body",
       "why": "One JSON value, then nothing.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119e30.4qSuWbtjCStHVXAy7U6MdoXCpqpASBd4aPMXGOVoz-GzNJMd_nIL9AGkHD8-pQDt059t7q7Yao6G1l-SMQ4UOA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxODAwMDAwMDAwLCJyZXZvY2F0aW9ucyI6W119e30.8PU3f1fieu7YSutVIup4Gv7_ZmLs-0zb9GLNZpxrRBLp2G2TPsbug2b-ozrJij8B29LMN4NSVcB6rEmTEAuJxQ",
       "expect": "body"
     },
     {
       "name": "a padded signature",
       "why": "Unpadded base64url only.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA==",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A==",
       "expect": "malformed"
     },
     {
       "name": "a signature with non-zero unused bits",
       "why": "A lenient decoder reads two different files as one signature.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzB",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2B",
       "expect": "malformed"
     },
     {
       "name": "four segments",
       "why": "Compact serialization is three segments.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A",
       "expect": "malformed"
     },
     {
       "name": "a trailing newline",
       "why": "The carrier writes the body as served, and the producer serves no newline.",
       "now": 1800000000,
-      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.UXl-t4FZcw9rZ5yuj6_9-YsFCGEUx4KVXVxO0IJDHakiQk4HSrIf52y-9ZxtH0EhKT04yM0SOwbOjruafTLWzA\n",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InAtMSIsInR5cCI6InZvdWNocnl4LXJldm9jYXRpb25zK2p3dCJ9.eyJpc3MiOiJodHRwczovL3ZvdWNocnl4LnBlZXIuZXhhbXBsZSIsImFzX29mIjoxNzk5OTk5OTk1LCJyZXZvY2F0aW9ucyI6W3sianRpIjoidG9rLTEiLCJleHBpcmVzIjoxODAwMDAwMzAwfSx7InN1YmplY3QiOiJhZ2VudDovL3BlZXIvdHJpYWdlIiwiaXNzdWVkX2JlZm9yZSI6MTc5OTk5OTk5MCwiZXhwaXJlcyI6MTgwMDAwMzYwMH1dfQ.C47afRACHBjectvBzNk-ITHXn3au4rauzVuTs4wfzUpiD8QSF_Dy2igYu7rWh_KC7qYdKXLCyniDJvbC-_SN2A\n",
       "expect": "malformed"
     }
   ]

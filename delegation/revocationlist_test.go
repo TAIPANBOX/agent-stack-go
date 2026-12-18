@@ -341,7 +341,7 @@ func TestTheHeaderIsDecodedStrictly(t *testing.T) {
 		"trailing data":                      rlHeader("p-1") + `{}`,
 		"trailing garbage":                   rlHeader("p-1") + `x`,
 		"not JSON":                           `{"alg":"ES256",`,
-		"invalid UTF-8":                      `{"alg":"ES256","kid":"p-1\xff",` + typ + `}`,
+		"invalid UTF-8":                      `{"alg":"ES256","kid":"p-1` + "\xff" + `",` + typ + `}`,
 	} {
 		got, err := VerifyRevocationList(signRaw(t, k.priv, h, body), set, rlIssuer, rlAt(rlNow))
 		mustRefuse(t, name, got, err, ErrRevocationListHeader)
@@ -404,7 +404,7 @@ func TestTheBodyIsDecodedStrictly(t *testing.T) {
 		"an array, not an object":             `[` + good + `]`,
 		"null":                                `null`,
 		"not JSON":                            `{` + iss + `,` + asOf + `,"revocations":[`,
-		"invalid UTF-8":                       `{` + iss + `,` + asOf + `,"revocations":[{"jti":"tok-\xff","expires":1800000300}]}`,
+		"invalid UTF-8":                       `{` + iss + `,` + asOf + `,"revocations":[{"jti":"tok-` + "\xff" + `","expires":1800000300}]}`,
 	} {
 		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), body), set, rlIssuer, rlAt(rlNow))
 		mustRefuse(t, name, got, err, ErrRevocationListBody)

@@ -337,6 +337,8 @@ func buildRevocationVectors(t *testing.T, keys map[string]testOnlyKey) revocatio
 			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-1"}`)), Expect: "body"},
 		{Name: "as_of written as a float", Why: "Unix seconds are integers; 1.8e9 is not one in this grammar.",
 			JWS: signRaw(t, p1, rlHeader("p-1"), `{"iss":"`+rlIssuer+`","as_of":1.8e9,"revocations":[]}`), Expect: "body"},
+		{Name: "invalid UTF-8 in an id", Why: "A parser that replaces the byte with U+FFFD reads a different id than one that refuses it.",
+			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, `{"jti":"tok-`+"\xff"+`","expires":1800000300}`)), Expect: "body"},
 		{Name: "trailing data after the body", Why: "One JSON value, then nothing.",
 			JWS: signRaw(t, p1, rlHeader("p-1"), body(rlNow, "")+`{}`), Expect: "body"},
 		{Name: "a padded signature", Why: "Unpadded base64url only.",
