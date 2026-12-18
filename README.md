@@ -7,7 +7,7 @@
 [![CI](https://github.com/TAIPANBOX/agent-stack-go/actions/workflows/ci.yml/badge.svg)](https://github.com/TAIPANBOX/agent-stack-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/TAIPANBOX/agent-stack-go/v2.svg)](https://pkg.go.dev/github.com/TAIPANBOX/agent-stack-go/v2)
 ![Go](https://img.shields.io/badge/go-1.27-00ADD8.svg)
-![tests](https://img.shields.io/badge/tests-411-brightgreen.svg)
+![tests](https://img.shields.io/badge/tests-433-brightgreen.svg)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Status](https://img.shields.io/badge/status-v2.0.3-success.svg)
 
@@ -117,7 +117,7 @@ conformance tests, never by a library package):
 | `passport` | `taipanbox.dev/agent-passport/v0.1` and `/v1.0` (v1.0 closes the document's top level, SPEC 6.4.1; `Parse` accepts both) | the Agent Passport document: identity, owner, runtime, provisioning parent, attestation posture |
 | `event` | `taipanbox.dev/agent-event/v1.0` (v0.1, v0.2 and v0.3 still accepted, SPEC 6.4.1) | the agent-event NDJSON envelope, plus an append-only `Writer`, tolerant `Scan`/`ReadFile` readers, and the `ChainedWriter`/`VerifyChain` SPEC 6.5 `prev_hash` integrity chain (`Canonicalize`/`ChainHash`) |
 | `chain` | n/a (a v0.2 normative rule) | delegation-chain helpers: acyclic, root-first, capped at `chain.MaxDepth` (32) entries |
-| `delegation` | RFC 8693 + RFC 9449 + RFC 9068 | the delegation TOKEN: signing, offline verification against a held key set, DPoP sender-constraint, and the `act` chain. And an agent's OWN access token (typ `at+jwt`): `VerifyAccess` checks it and its proof with tokenfuse's rules (exact `aud` required, 30 s leeway, `ath`), `VerifyRelayedAccess` checks one relayed without its proof, and `ReplayCache` makes a proof single use across the doors of a process; the two languages run one shared table of cases, `delegation/testdata/agent-token-vectors.json`. The DPoP replay cache is in memory, bounded by twice the proof freshness window in the worst case, and a restart forgets it, so a captured proof could be replayed once in the window right after. `vouchryx` issues with it, and `Revocations` is the revocation cache an enforcement point fills `Options.Revoked` from. Callers on a request path today: `wardryx`'s `/v1/decide` checks an agent's own token and its proof with `VerifyRelayedAccess` and asks a `Revocations` cache, when `WARDRYX_AGENT_TOKEN_ISSUER` is set (wardryx 2.3.0), and `keyryx`'s request authentication calls `VerifyToken`; TokenFuse's doors verify with its own Rust crate against the same shared table of cases. No Go service calls `Verify`, the delegation-token check, on a request path. Standard library only |
+| `delegation` | RFC 8693 + RFC 9449 + RFC 9068 | the delegation TOKEN: signing, offline verification against a held key set, DPoP sender-constraint, and the `act` chain. And an agent's OWN access token (typ `at+jwt`): `VerifyAccess` checks it and its proof with tokenfuse's rules (exact `aud` required, 30 s leeway, `ath`), `VerifyRelayedAccess` checks one relayed without its proof, and `ReplayCache` makes a proof single use across the doors of a process; the two languages run one shared table of cases, `delegation/testdata/agent-token-vectors.json`. The DPoP replay cache is in memory, bounded by twice the proof freshness window in the worst case, and a restart forgets it, so a captured proof could be replayed once in the window right after. `vouchryx` issues with it, and `Revocations` is the revocation cache an enforcement point fills `Options.Revoked` from. `VerifyRevocationList` verifies a peer site's signed revocation list (typ `vouchryx-revocations+jwt`) with the peer key set a site already holds, for a `Revocations` cache to hold; its shared table of cases is `delegation/testdata/revocation-list-vectors.json`. Callers on a request path today: `wardryx`'s `/v1/decide` checks an agent's own token and its proof with `VerifyRelayedAccess` and asks a `Revocations` cache, when `WARDRYX_AGENT_TOKEN_ISSUER` is set (wardryx 2.3.0), and `keyryx`'s request authentication calls `VerifyToken`; TokenFuse's doors verify with its own Rust crate against the same shared table of cases. No Go service calls `Verify`, the delegation-token check, on a request path. Standard library only |
 
 ### `event.Event` - the agent-event envelope
 
@@ -220,6 +220,48 @@ same number as `delegation.MaxActorsWithSubject` and derives it rather than
 retyping it. A producer that applies the 32 to the actor list alone emits a
 33-entry chain that `Validate`, both envelope schemas and `agent-conform` all
 refuse.
+
+### `delegation.VerifyRevocationList` - a peer's signed revocation list
+
+A site that accepts a peer's agents reads what the peer revoked from the peer's
+`GET /v1/revocations.jws`: a compact JWS the peer signs with the key this site
+already pinned for it, carried into a file by a process that holds no key.
+`VerifyRevocationList` is the one verifier for it, so vouchryx and the doors do
+not each write their own.
+
+```go
+snap, err := delegation.VerifyRevocationList(jws, peerKeys, "https://vouchryx.peer.example", time.Now())
+if err != nil {
+	// one of the refusals below; the list already held stays in force
+	return err
+}
+// Age the list from the moment the peer signed it, not from when it arrived.
+err = peerRevs.Install(snap, time.Unix(snap.AsOf, 0))
+```
+
+| Checked | Refused with |
+|---|---|
+| the compact JWS is at most `MaxSnapshotBytes` (4 MiB) | `ErrRevocationListTooLarge` |
+| exactly three non-empty segments of unpadded, canonical base64url, nothing else (no whitespace, no newline) | `ErrRevocationListMalformed` |
+| the header is a JSON object of `alg`, `kid` and `typ` only, each once | `ErrRevocationListHeader` |
+| `typ` is exactly `RevocationListTyp` (`vouchryx-revocations+jwt`) | `ErrRevocationListTyp` |
+| the key is the one `kid` names, and no other key is tried | `ErrNoKid`, `ErrUnknownKid`, `ErrBadSignature` |
+| the algorithm is one that key's type and curve permit, never the header's choice | `ErrAlgNotAllowed` |
+| the body is a JSON object of `iss`, `as_of` and `revocations` only, each entry of `jti`, `subject`, `issued_before` and `expires` only: no repeated member, exact case, whole numbers, no nesting, nothing after it, valid UTF-8 | `ErrRevocationListBody` |
+| `iss` is exactly the issuer asked for, and an empty one asked for refuses every list | `ErrRevocationListIssuer` |
+| `as_of` is a positive Unix second | `ErrNoCursor` |
+| `as_of` is at most `RevocationListMaxSkew` (30 s) ahead of the clock passed in | `ErrRevocationListFromTheFuture` |
+
+Every refusal returns the zero `Snapshot`, so nothing of a refused list can be
+used by mistake. An OLD list is not refused: a list from an hour ago still holds
+every revocation older than an hour, and its age is the business of the
+`Revocations` cache it is installed into, where a list older than the one held is
+refused (`ErrCursorWentBackwards`). The body is read more strictly than
+`ParseSnapshot` reads the unsigned list on purpose: a second language reads the
+same bytes, and two parsers agree only where neither has a choice to make (a
+repeated member, a member in another case). The shared table of cases is
+`delegation/testdata/revocation-list-vectors.json`, minted from test-only keys so
+another language can vendor it and mint more.
 
 ---
 

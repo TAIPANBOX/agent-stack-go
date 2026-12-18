@@ -1,9 +1,11 @@
 package delegation
 
 import (
+	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
@@ -190,6 +192,32 @@ func TestTheAlgorithmComesFromTheKeyNeverFromTheHeader(t *testing.T) {
 	// ES384 names P-384, and this key is P-256.
 	got, err = VerifyRevocationList(signRaw(t, k.priv, withAlg("ES384"), body), set, rlIssuer, rlAt(rlNow))
 	mustRefuse(t, "ES384 on a P-256 key", got, err, ErrAlgNotAllowed)
+	// An RSA key in the set: here the key-type allowlist is the only thing
+	// between a header's alg and the RSA verifier, since check would run
+	// PKCS #1 v1.5 for any name it is handed.
+	rk, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rjwk := JWK{Kty: "RSA", Kid: "r-1", N: b64(rk.N.Bytes()), E: b64(big.NewInt(int64(rk.E)).Bytes())}
+	rset := Set{Keys: []JWK{rjwk}}
+	rsaSigned := func(alg string) string {
+		h := `{"alg":"` + alg + `","kid":"r-1","typ":"` + RevocationListTyp + `"}`
+		signing := b64([]byte(h)) + "." + b64([]byte(body))
+		sum := sha256.Sum256([]byte(signing))
+		sig, err := rsa.SignPKCS1v15(rand.Reader, rk, crypto.SHA256, sum[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return signing + "." + b64(sig)
+	}
+	if _, err := VerifyRevocationList(rsaSigned("RS256"), rset, rlIssuer, rlAt(rlNow)); err != nil {
+		t.Fatalf("an RS256 list under an RSA key was refused: %v", err)
+	}
+	for _, alg := range []string{"ES256", "HS256", "PS256", "none"} {
+		got, err = VerifyRevocationList(rsaSigned(alg), rset, rlIssuer, rlAt(rlNow))
+		mustRefuse(t, "alg "+alg+" on an RSA key", got, err, ErrAlgNotAllowed)
+	}
 	noAlg := `{"kid":"p-1","typ":"` + RevocationListTyp + `"}`
 	got, err = VerifyRevocationList(signRaw(t, k.priv, noAlg, body), set, rlIssuer, rlAt(rlNow))
 	mustRefuse(t, "no alg member", got, err, ErrAlgNotAllowed)
@@ -314,7 +342,6 @@ func TestTheHeaderIsDecodedStrictly(t *testing.T) {
 		"trailing garbage":                   rlHeader("p-1") + `x`,
 		"not JSON":                           `{"alg":"ES256",`,
 		"invalid UTF-8":                      `{"alg":"ES256","kid":"p-1\xff",` + typ + `}`,
-		"empty":                              ``,
 	} {
 		got, err := VerifyRevocationList(signRaw(t, k.priv, h, body), set, rlIssuer, rlAt(rlNow))
 		mustRefuse(t, name, got, err, ErrRevocationListHeader)
@@ -364,6 +391,8 @@ func TestTheBodyIsDecodedStrictly(t *testing.T) {
 		"expires a string":                    `{` + iss + `,` + asOf + `,"revocations":[{"jti":"tok-1","expires":"1800000300"}]}`,
 		"an empty jti":                        `{` + iss + `,` + asOf + `,"revocations":[{"jti":"","expires":1800000300}]}`,
 		"an empty subject":                    `{` + iss + `,` + asOf + `,"revocations":[{"subject":"","issued_before":1,"expires":1800000300}]}`,
+		"an empty jti beside a subject":       `{` + iss + `,` + asOf + `,"revocations":[{"jti":"","subject":"agent://p/a","issued_before":1,"expires":1800000300}]}`,
+		"a jti entry with a negative moment":  `{` + iss + `,` + asOf + `,"revocations":[{"jti":"tok-1","issued_before":-1,"expires":1800000300}]}`,
 		"jti an object":                       `{` + iss + `,` + asOf + `,"revocations":[{"jti":{"id":"tok-1"},"expires":1800000300}]}`,
 		"jti an array":                        `{` + iss + `,` + asOf + `,"revocations":[{"jti":["tok-1"],"expires":1800000300}]}`,
 		"jti a number":                        `{` + iss + `,` + asOf + `,"revocations":[{"jti":1,"expires":1800000300}]}`,
@@ -376,7 +405,6 @@ func TestTheBodyIsDecodedStrictly(t *testing.T) {
 		"null":                                `null`,
 		"not JSON":                            `{` + iss + `,` + asOf + `,"revocations":[`,
 		"invalid UTF-8":                       `{` + iss + `,` + asOf + `,"revocations":[{"jti":"tok-\xff","expires":1800000300}]}`,
-		"empty":                               ``,
 	} {
 		got, err := VerifyRevocationList(signRaw(t, k.priv, rlHeader("p-1"), body), set, rlIssuer, rlAt(rlNow))
 		mustRefuse(t, name, got, err, ErrRevocationListBody)
@@ -388,7 +416,16 @@ func TestTheCompactFormIsExact(t *testing.T) {
 	set := Set{Keys: []JWK{k.jwk}}
 	good := signRaw(t, k.priv, rlHeader("p-1"), rlBody(rlIssuer, rlNow, ""))
 	parts := strings.Split(good, ".")
-	std := base64.StdEncoding
+	// A header whose standard-alphabet encoding really differs from the URL
+	// one: "???" encodes as "Pz8/", so a kid of question marks puts a '/'
+	// into the standard encoding at some alignment of leading whitespace.
+	var stdHeader string
+	for i := 0; i < 3 && !strings.ContainsAny(stdHeader, "+/"); i++ {
+		stdHeader = strings.TrimRight(base64.StdEncoding.EncodeToString([]byte(strings.Repeat(" ", i)+rlHeader("p-????"))), "=")
+	}
+	if !strings.ContainsAny(stdHeader, "+/") {
+		t.Fatal("no header found whose standard encoding uses + or /")
+	}
 	for name, jws := range map[string]string{
 		"two segments":             parts[0] + "." + parts[1],
 		"four segments":            good + "." + parts[2],
@@ -397,7 +434,9 @@ func TestTheCompactFormIsExact(t *testing.T) {
 		"an empty signature":       parts[0] + "." + parts[1] + ".",
 		"a padded header":          parts[0] + "=." + parts[1] + "." + parts[2],
 		"a padded signature":       good + "==",
-		"the standard alphabet":    std.EncodeToString([]byte(rlHeader("p-1"))) + "." + parts[1] + "." + parts[2],
+		"the standard alphabet":    stdHeader + "." + parts[1] + "." + parts[2],
+		"a carriage return":        parts[0] + "." + parts[1] + "\r." + parts[2],
+		"a newline inside":         parts[0][:4] + "\n" + parts[0][4:] + "." + parts[1] + "." + parts[2],
 		"a trailing newline":       good + "\n",
 		"a leading space":          " " + good,
 		"a space inside":           parts[0] + ". " + parts[1] + "." + parts[2],
@@ -439,21 +478,12 @@ func TestAnOversizedListIsRefusedBeforeItIsRead(t *testing.T) {
 	for lenOf(n) < MaxSnapshotBytes {
 		n++
 	}
-	if lenOf(n) != MaxSnapshotBytes {
-		n++ // the one length unpadded base64 cannot have; the next one can
-	}
 	exact := signRaw(t, k.priv, h, entry(n))
 	if len(exact) != MaxSnapshotBytes {
-		// Off by the one unreachable length; accept a list one byte under.
-		exact = signRaw(t, k.priv, h, entry(n-1))
+		t.Fatalf("could not build a list exactly at the cap: %d of %d", len(exact), MaxSnapshotBytes)
 	}
-	if len(exact) > MaxSnapshotBytes || MaxSnapshotBytes-len(exact) > 1 {
-		t.Fatalf("could not build a list at the cap: %d of %d", len(exact), MaxSnapshotBytes)
-	}
-	if len(exact) == MaxSnapshotBytes {
-		if _, err := VerifyRevocationList(exact, set, rlIssuer, rlAt(rlNow)); err != nil {
-			t.Fatalf("a list exactly at the cap was refused: %v", err)
-		}
+	if _, err := VerifyRevocationList(exact, set, rlIssuer, rlAt(rlNow)); err != nil {
+		t.Fatalf("a list exactly at the cap was refused: %v", err)
 	}
 	over := exact + strings.Repeat("A", MaxSnapshotBytes+1-len(exact))
 	got, err := VerifyRevocationList(over, set, rlIssuer, rlAt(rlNow))
