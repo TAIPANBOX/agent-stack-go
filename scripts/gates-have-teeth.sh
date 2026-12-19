@@ -223,7 +223,7 @@ run_case "reproducible-build: the Dockerfile loses a build flag" fail \
 # invariant 26: a base image pinned by a tag can move under an operator.
 run_case "base-images: a FROM loses its digest and falls back to a moving tag" fail \
 	'./scripts/base-images-pinned-by-digest.sh' \
-	"$(py 'edit("Dockerfile", "golang@sha256:08bcb99a38f85a265f9a93d1d3323e2440eec333380f3ea26ee0dec9264bb41c", "golang:1.27")')" \
+	"$(py 'edit("Dockerfile", "golang@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4", "golang:1.27")')" \
 	"names no @sha256:"
 
 # invariant 13: a vendored copy that drifted from the owner of the contract.

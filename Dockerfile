@@ -29,7 +29,7 @@
 # `docker buildx build`, or drop the `--platform=` from the line below and
 # lose only the cross-compile (arm64 then builds under emulation).
 
-FROM --platform=$BUILDPLATFORM golang@sha256:08bcb99a38f85a265f9a93d1d3323e2440eec333380f3ea26ee0dec9264bb41c AS build
+FROM --platform=$BUILDPLATFORM golang@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4 AS build
 ENV GOTOOLCHAIN=auto
 WORKDIR /src
 # Dependencies first, so a code-only change does not re-download the module
