@@ -91,7 +91,7 @@ flowchart TB
 
 - **Consumes**: the **agent-passport** spec, which its `passport` and `event` packages conform to (each checked by its own schema conformance test, against the canonical schema rather than against a copy of our own beliefs).
 - **Produces**: shared Go types for the Agent Passport document, the agent-event NDJSON envelope, and delegation-chain validation.
-- **Talks to**: imported by **Idryx**, **Wardryx**, **Mockryx**, **Qryx**, **heraldyx**, **scopyx**, **terraform-provider-taipan**, **vouchryx**, **CostCrew**, **keyryx** and **typryx**, so all eleven speak the same identity and event language as **TokenFuse** and **Engram**, which reach it through their own languages. (Counted on 2026-11-04 from each repository's `go.mod`, every one on `v2.0.3`.)
+- **Talks to**: imported by **Idryx**, **Wardryx**, **Mockryx**, **Qryx**, **heraldyx**, **scopyx**, **terraform-provider-taipan**, **vouchryx**, **CostCrew**, **keyryx** and **typryx**, so all eleven speak the same identity and event language as **TokenFuse** and **Engram**, which reach it through their own languages. (Counted on 2026-12-19 from each repository's `go.mod` on `main`, every one on `v2.1.0`.)
 
 The full stack is TokenFuse (spend), Wardryx (policy), Vouchryx (delegation), Engram (memory), Idryx (access), Qryx (crypto), Verdryx (quality), Mockryx (pre-prod), scopyx (governed web egress), CostCrew (the bill), Trailryx (the record) and heraldyx (the mail out), on the shared Agent Passport + agent-event contract (agent-stack-go / agent-passport), configured via terraform-provider-taipan and driven from Genaryx, the console over all of it.
 
